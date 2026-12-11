@@ -1,0 +1,29 @@
+name: DevSecOps pipeline
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest
+      - name: Static analysis
+        run: bandit -r app.py
+      - name: Dependency audit
+        run: pip-audit -r requirements.txt
+      - name: Secret scan
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 git /repo
+      - name: Build image
+        run: docker build -t securenotes .
+      - name: Image scan
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:0.69.3 image --exit-code 1 --ignore-unfixed
+          --severity HIGH,CRITICAL securenotes
