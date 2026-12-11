@@ -1,4 +1,5 @@
 # SecureNotes
+![Pipeline](https://github.com/fairy4076/SecureNotes/actions/workflows/pipeline.yml/badge.svg)
 A small notes API with a DevSecOps pipeline: tests, Bandit, pip-audit, Gitleaks and Trivy.
 
 ## Run
